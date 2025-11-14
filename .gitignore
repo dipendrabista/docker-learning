@@ -1,0 +1,61 @@
+# Docker Learning - Git Ignore File
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Logs
+logs
+*.log
+
+# Database data
+data/
+backups/
+*.sql
+*.db
+
+# Cache
+.cache/
+.temp/
+tmp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+target/
+
+# Secrets
+secrets/
+*.key
+*.pem
+*.p12
+
+# Local development
+local/
+dev-data/

@@ -1,0 +1,55 @@
+# JVM Performance Tuning - G1GC Configuration
+FROM eclipse-temurin:21-jre-alpine
+
+# Add metadata
+LABEL maintainer="java-performance@example.com"
+LABEL description="JVM Performance Tuning with G1GC"
+LABEL version="1.0"
+LABEL gc="G1GC"
+
+# Create non-root user
+RUN addgroup -g 1001 -S javagroup && \
+    adduser -u 1001 -S javauser -G javagroup
+
+# Set working directory
+WORKDIR /app
+
+# Copy compiled Java classes
+COPY *.class .
+
+# Change ownership
+RUN chown -R javauser:javagroup /app
+
+# Switch to non-root user
+USER javauser
+
+# Set environment variable to indicate container
+ENV CONTAINER_ENV=jvm-performance-g1gc
+
+# G1GC JVM optimizations for performance
+ENV JAVA_OPTS="-XX:+UseContainerSupport \
+               -XX:MaxRAMPercentage=75.0 \
+               -XX:+UseG1GC \
+               -XX:G1HeapRegionSize=16m \
+               -XX:G1NewSizePercent=30 \
+               -XX:G1MaxNewSizePercent=40 \
+               -XX:G1MixedGCCountTarget=8 \
+               -XX:G1MixedGCLiveThresholdPercent=85 \
+               -XX:+G1UseAdaptiveIHOP \
+               -XX:G1HeapWastePercent=5 \
+               -XX:+UseStringDeduplication \
+               -XX:+PrintGC \
+               -XX:+PrintGCDetails \
+               -XX:+PrintGCTimeStamps \
+               -XX:+PrintGCApplicationStoppedTime \
+               -XX:+UnlockExperimentalVMOptions \
+               -XX:+UseJVMCICompiler \
+               -XX:+FlightRecorder \
+               -XX:StartFlightRecording=duration=60s,filename=/tmp/flight-recording.jfr"
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD java -XX:+PrintFlagsFinal -version | grep UseG1GC || exit 1
+
+# Run the performance demo
+CMD ["sh", "-c", "echo '🔧 Starting G1GC Performance Demo...' && java $JAVA_OPTS JVMTuningDemo"]

@@ -1,0 +1,54 @@
+# JVM Performance Tuning - ZGC Configuration
+FROM eclipse-temurin:21-jre-alpine
+
+# Add metadata
+LABEL maintainer="java-performance@example.com"
+LABEL description="JVM Performance Tuning with ZGC (Low Latency)"
+LABEL version="1.0"
+LABEL gc="ZGC"
+
+# Create non-root user
+RUN addgroup -g 1001 -S javagroup && \
+    adduser -u 1001 -S javauser -G javagroup
+
+# Set working directory
+WORKDIR /app
+
+# Copy compiled Java classes
+COPY *.class .
+
+# Change ownership
+RUN chown -R javauser:javagroup /app
+
+# Switch to non-root user
+USER javauser
+
+# Set environment variable to indicate container
+ENV CONTAINER_ENV=jvm-performance-zgc
+
+# ZGC JVM optimizations for ultra-low latency
+ENV JAVA_OPTS="-XX:+UseContainerSupport \
+               -XX:MaxRAMPercentage=75.0 \
+               -XX:+UnlockExperimentalVMOptions \
+               -XX:+UseZGC \
+               -XX:+UseLargePages \
+               -XX:+UncommitUnusedMemory \
+               -XX:UncommitUnusedMemoryDelay=5 \
+               -XX:ZCollectionInterval=5 \
+               -XX:ZAllocationSpikeTolerance=10 \
+               -XX:+UseTransparentHugePages \
+               -XX:+UseStringDeduplication \
+               -XX:+PrintGC \
+               -XX:+PrintGCDetails \
+               -XX:+PrintGCTimeStamps \
+               -XX:+PrintGCApplicationStoppedTime \
+               -XX:+UseJVMCICompiler \
+               -XX:+FlightRecorder \
+               -XX:StartFlightRecording=duration=60s,filename=/tmp/flight-recording-zgc.jfr"
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD java -XX:+PrintFlagsFinal -version | grep UseZGC || exit 1
+
+# Run the performance demo
+CMD ["sh", "-c", "echo '⚡ Starting ZGC Ultra-Low Latency Demo...' && java $JAVA_OPTS JVMTuningDemo"]

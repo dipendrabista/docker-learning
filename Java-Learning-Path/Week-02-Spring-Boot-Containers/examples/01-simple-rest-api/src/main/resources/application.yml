@@ -1,0 +1,79 @@
+# Default configuration
+app:
+  name: Spring Boot Docker Demo
+  version: 1.0.0
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: spring-boot-demo
+  profiles:
+    active: default
+
+# Actuator configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+# Logging configuration
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+---
+# Docker profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+app:
+  name: Spring Boot Docker Demo (Containerized)
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.example: INFO
+
+---
+# Production profile
+spring:
+  config:
+    activate:
+      on-profile: production
+
+app:
+  name: Spring Boot Production API
+
+server:
+  port: 8080
+  tomcat:
+    max-threads: 200
+    min-spare-threads: 20
+
+logging:
+  level:
+    root: WARN
+    com.example: INFO
+  file:
+    name: /app/logs/application.log
